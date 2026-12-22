@@ -138,6 +138,31 @@ final class Library {
     }
   }
 
+  // Preserve custom ordering and deleted layers, inserting only newly introduced defaults.
+  static void addNewLayers(Level level, Pack previous, Pack next) {
+    int position = 0;
+    for (Layer definition : next.layers) {
+      int existing = -1;
+      for (int i = 0; i < level.layers.size(); i++)
+        if (level.layers.get(i).id.equals(definition.id)) existing = i;
+      if (existing >= 0) {
+        position = existing + 1;
+      } else if (Boolean.TRUE.equals(definition.addOnUpgrade)
+          && !previous.defaults.containsKey(definition.id)) {
+        check(level.layers.size() < 64, "New layers exceed map limit");
+        Layer copy = JSON.fromJson(JSON.toJson(definition), Layer.class);
+        copy.addOnUpgrade = null;
+        if (copy.tile()) {
+          long count = level.layers.stream().filter(Layer::tile).count();
+          check(
+              (count + 1) * level.width * level.height <= 1048576, "New layer exceeds cell limit");
+          copy.tiles = new String[level.width * level.height];
+        }
+        level.layers.add(position++, copy);
+      }
+    }
+  }
+
   // Upgrade only families that gained a pattern. Keep authored masks, even in manual maps.
   private static void applyNewPatterns(Level level, Pack previous, Pack next) {
     Map<String, List<String>> replacements = new HashMap<>();
@@ -263,6 +288,7 @@ final class Library {
                 !Files.exists(project.path(key)),
                 "Map ID conflicts with update. Install the pack first.");
             try {
+              addNewLayers(m, previous.pack, p);
               applyNewPatterns(m, previous.pack, p);
               project.add(m);
             } catch (IllegalArgumentException e) {

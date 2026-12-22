@@ -1,10 +1,10 @@
 # Integrating a game
 
 Copy the following request into a coding session that can read your game
-repository. Include [the pack contract](GAME_PACK_SPEC.md), [the map
+repository. Include [autotiling rules](AUTOTILING.md), [the pack contract](GAME_PACK_SPEC.md), [the map
 contract](MAP_FORMAT.md) and a [working export](../examples/landing.level.zip).
 
-> Build a Universal Level Studio v1 game pack and a level reader for this
+> Build a Universal Level Studio game pack and a level reader for this
 > game. Inventory existing sprites, frame rectangles, tile size, terrain
 > rules, interactions, triggers, collision and spawn conventions. Use only
 > art supplied for this game that I have permission to package. Keep a
@@ -13,8 +13,10 @@ contract](MAP_FORMAT.md) and a [working export](../examples/landing.level.zip).
 > game assets or fabricate transition frames.
 >
 > Write pack.json, local assets/ PNGs, compatible layer defaults, typed
-> properties and one tiny starter level. Map complete corner sets onto
-> Studio corners and leave unsupported terrain as raw tiles. Define the
+> properties and one tiny starter level. Read docs/AUTOTILING.md. Check every biome,
+> material and overlay against the game renderer. Use pack schema 2 for
+> neighbor masks and position patterns. Map corner sets onto Studio corners.
+> Verify edits across patch boundaries and document manual assets. Define the
 > units, anchors, semantic roles, spawn constraints and level connections
 > this game uses. Keep behavior in the game. Include no executable content,
 > external dependencies, credentials or unrelated files in the ZIP. Build

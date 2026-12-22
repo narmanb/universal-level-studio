@@ -7,6 +7,7 @@ touch controls and project storage. The full classic editor is available
 through an optional integrated build.
 
 [Build and phone checklist](docs/STUDIO_TESTING.md) ·
+[Autotiling rules and Ruin Digger example](docs/AUTOTILING.md) ·
 [Game pack format](docs/GAME_PACK_SPEC.md) ·
 [Map format](docs/MAP_FORMAT.md) ·
 [AI game integration](docs/AI_GAME_INTEGRATION.md) ·

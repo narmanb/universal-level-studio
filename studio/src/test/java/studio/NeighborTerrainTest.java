@@ -51,6 +51,28 @@ public class NeighborTerrainTest {
   }
 
   @Test
+  public void upgradeAddsNewOverlayOnceWithoutChangingExistingTerrain() {
+    Pack old = pack(), next = pack();
+    Layer ore = new Layer();
+    ore.id = "ore";
+    ore.kind = "tile";
+    ore.name = "Ore";
+    next.layers = List.of(old.layers.get(0), ore);
+    next.prepare();
+    Level level = Level.blank(old, "mine", "Mine", 3, 4);
+    Library.addNewLayers(level, old, next);
+    assertEquals(1, level.layers.size());
+    ore.addOnUpgrade = true;
+    level.layers.get(0).tiles[1] = "rock-0";
+    Library.addNewLayers(level, old, next);
+    Library.addNewLayers(level, old, next);
+    assertEquals(2, level.layers.size());
+    assertEquals("rock-0", level.layers.get(0).tiles[1]);
+    assertArrayEquals(new String[12], level.layers.get(1).tiles);
+    assertNull(ore.tiles);
+  }
+
+  @Test
   public void erasingAndClosingTunnelUpdatesAllFourEdgesAndSupportsUndo() {
     Pack pack = pack();
     Editor editor = new Editor(pack, Level.blank(pack, "room", "Room", 3, 3));

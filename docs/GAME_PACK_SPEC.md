@@ -44,7 +44,7 @@ nonempty map references must resolve within the starter set.
   (tile or object). Defaults are visible true, locked false, opacity 1 (0–1).
   Optional `allowedKinds` is a list containing tile for tile layers or a subset
   of entity, trigger and collision for object layers. Put content in maps.
-* Define 1–4096 assets. An asset's category is a slash-delimited path up to
+* Define 1–10240 assets (4096 through Studio 0.3). An asset's category is a slash-delimited path up to
   eight components deep. Optional tags are searchable strings. A compatible
   defaultLayerId is required. The optional integer `frame` array gives source
   x, y, width, height in pixels, including atlas margins in the computed x/y.
@@ -120,7 +120,10 @@ these classes through actual ZIPs.
   code units per document. Unknown top-level keys have no guaranteed meaning.
 * Imports stage privately and require confirmation. A newer pack copies maps
   into a new version and applies new field defaults. Existing layer stacks
-  remain intact. New default layers apply to new maps. Removed definitions
+  remain intact. New default layers apply to new maps. In Studio 0.4+
+  a new layer definition with `addOnUpgrade: true` also inserts an empty
+  layer into upgraded copies after the preceding available default. Existing
+  IDs are preserved and previously deleted defaults stay deleted. Removed definitions
   still in use, changed grid size or incompatible values block migration.
   Open the old project in Projects to roll back. Older or duplicate pack
   imports are rejected. A level ZIP may use an installed version only if the
@@ -129,7 +132,9 @@ these classes through actual ZIPs.
 
 ## Pack schema 2 and neighbor terrain
 
-Studio 0.2 reads both pack schemas. Use pack schema 2 when adding
+See the [autotiling guide and working pack generator](AUTOTILING.md).
+
+Studio 0.2 and later read both pack schemas. Patterns require 0.3 or later. Use pack schema 2 when adding
 `neighborTerrains` or `connectGroup`. Map and package manifests still use
 schema 1, including when they reference a schema 2 pack.
 

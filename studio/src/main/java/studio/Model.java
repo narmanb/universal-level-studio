@@ -82,7 +82,7 @@ final class Model {
       check(
           tileWidth > 0 && tileWidth <= 512 && tileHeight > 0 && tileHeight <= 512,
           "Invalid tile size");
-      art = index(assets, a -> a.id, 4096);
+      art = index(assets, a -> a.id, 10240);
       types = index(entities, e -> e.typeId, 512);
       defaults = index(layers, l -> l.id, 64);
       check(!layers.isEmpty() && !assets.isEmpty(), "Empty catalog or layer list");
@@ -296,6 +296,7 @@ final class Model {
           "Too many tile cells across layers");
       for (Layer l : p.layers) {
         Layer copy = JSON.fromJson(JSON.toJson(l), Layer.class);
+        copy.addOnUpgrade = null;
         if (copy.tile()) copy.tiles = new String[w * h];
         m.layers.add(copy);
       }
@@ -381,6 +382,7 @@ final class Model {
   static class Layer {
     String id, name, kind;
     boolean visible = true, locked;
+    Boolean addOnUpgrade;
     float opacity = 1;
     List<String> allowedKinds;
     String[] tiles;
