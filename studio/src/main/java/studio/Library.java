@@ -131,11 +131,38 @@ final class Library {
       return m;
     }
 
-    void add(Level m) throws IOException {
-      check(!Files.exists(path(m.mapId)), "Map already exists: " + m.mapId);
-      m.validate(pack, null);
-      atomic(path(m.mapId), JSON.toJson(m));
+    String newMapId() {
+      String key;
+      do {
+        key = uid();
+      } while (Files.exists(path(key)));
+      return key;
     }
+
+    void addCopy(Level level, String key) throws IOException {
+      renameCopy(level, key, pack);
+      add(level);
+    }
+
+    void add(Level m) throws IOException {
+      m.validate(pack, null);
+      Path destination = path(m.mapId);
+      synchronized (Library.class) {
+        check(!Files.exists(destination), "Map already exists: " + m.mapId);
+        atomic(destination, JSON.toJson(m));
+      }
+    }
+  }
+
+  private static void renameCopy(Level level, String key, Pack pack) {
+    String old = level.mapId;
+    level.mapId = key;
+    if (old == null || old.equals(key)) return;
+    for (Layer layer : level.layers)
+      for (Entity entity : layer.objects)
+        for (Field field : pack.types.get(entity.typeId).fields)
+          if (field.type.equals("map") && entity.properties.get(field.id).getAsString().equals(old))
+            entity.properties.addProperty(field.id, key);
   }
 
   // Preserve custom ordering and deleted layers, inserting only newly introduced defaults.
@@ -245,13 +272,8 @@ final class Library {
           project.dir = installed;
           existing = true;
           if (Files.exists(project.path(preferred))) {
-            String old = preferred;
-            preferred = incoming.mapId = uid();
-            for (Layer l : incoming.layers)
-              for (Entity e : l.objects)
-                for (Field f : p.types.get(e.typeId).fields)
-                  if (f.type.equals("map") && e.properties.get(f.id).getAsString().equals(old))
-                    e.properties.addProperty(f.id, preferred);
+            preferred = project.newMapId();
+            renameCopy(incoming, preferred, p);
             changes = "Map exists. Import a copy as " + preferred + ".";
           }
           return;

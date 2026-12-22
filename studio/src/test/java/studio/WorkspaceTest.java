@@ -3,17 +3,24 @@ package studio;
 import static org.junit.Assert.*;
 import static studio.Model.*;
 
+import android.app.AlertDialog;
 import android.graphics.*;
 import android.os.Looper;
 import android.view.*;
+import android.widget.EditText;
+import android.widget.Spinner;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import org.junit.*;
 import org.junit.runner.RunWith;
 import org.robolectric.*;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.*;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, qualifiers = "w360dp-h780dp-port-mdpi")
@@ -63,6 +70,69 @@ public class WorkspaceTest {
     MotionEvent e = MotionEvent.obtain(0, t, action, x, y, 0);
     board.onTouchEvent(e);
     e.recycle();
+  }
+
+  private static <T extends View> List<T> views(View root, Class<T> type) {
+    List<T> matches = new ArrayList<>();
+    if (type.isInstance(root)) matches.add(type.cast(root));
+    if (root instanceof ViewGroup) {
+      ViewGroup group = (ViewGroup) root;
+      for (int i = 0; i < group.getChildCount(); i++)
+        matches.addAll(views(group.getChildAt(i), type));
+    }
+    return matches;
+  }
+
+  @Test
+  public void presetAndCustomMapsWithTheSameNameKeepSeparateIds() throws Exception {
+    Pack pack = ui.project.pack;
+    SizePreset preset = new SizePreset();
+    preset.name = "Room";
+    preset.width = 14;
+    preset.height = 9;
+    pack.sizePresets.add(preset);
+
+    ui.newLevel(false);
+    AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+    View content = dialog.getWindow().getDecorView();
+    List<EditText> fields = views(content, EditText.class);
+    fields.get(0).setText("Test room");
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    drain();
+    String first = ui.ed.map.mapId;
+    assertEquals(first, UUID.fromString(first).toString());
+    assertEquals(14, ui.ed.map.width);
+    assertEquals(9, ui.ed.map.height);
+
+    ui.newLevel(false);
+    dialog = ShadowAlertDialog.getLatestAlertDialog();
+    content = dialog.getWindow().getDecorView();
+    views(content, Spinner.class).get(0).setSelection(1);
+    Shadows.shadowOf(Looper.getMainLooper()).idle();
+    fields = views(content, EditText.class);
+    fields.get(0).setText("Test room");
+    fields.get(1).setText("17");
+    fields.get(2).setText("13");
+    fields.get(3).setText(first);
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    assertTrue(dialog.isShowing());
+    fields.get(3).setText("");
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    drain();
+    String second = ui.ed.map.mapId;
+    assertNotEquals(first, second);
+    assertEquals(17, ui.ed.map.width);
+    assertEquals(13, ui.ed.map.height);
+    assertEquals(14, ui.project.load(first).width);
+
+    ui.newLevel(true);
+    dialog = ShadowAlertDialog.getLatestAlertDialog();
+    dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+    drain();
+    assertEquals(17, ui.ed.map.width);
+    assertEquals(13, ui.ed.map.height);
+    assertNotEquals(first, ui.ed.map.mapId);
+    assertNotEquals(second, ui.ed.map.mapId);
   }
 
   @Test

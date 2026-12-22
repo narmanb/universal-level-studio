@@ -47,6 +47,7 @@ final class Model {
     List<Layer> layers;
     List<Asset> assets;
     List<Type> entities = new ArrayList<>();
+    List<SizePreset> sizePresets = new ArrayList<>();
     List<Level> starterMaps = new ArrayList<>();
     List<NeighborTerrain> neighborTerrains = new ArrayList<>();
     transient Map<String, Asset> art;
@@ -86,6 +87,12 @@ final class Model {
       types = index(entities, e -> e.typeId, 512);
       defaults = index(layers, l -> l.id, 64);
       check(!layers.isEmpty() && !assets.isEmpty(), "Empty catalog or layer list");
+      check(sizePresets != null && sizePresets.size() <= 32, "Expected up to 32 size presets");
+      for (SizePreset preset : sizePresets) {
+        check(preset != null && label(preset.name), "Missing size preset name");
+        Level.dimensions(preset.width, preset.height);
+        Level.tileBudget(this, preset.width, preset.height);
+      }
       for (Layer l : layers) {
         l.validate();
         check(l.tiles == null && l.objects.isEmpty(), "Put content in starterMaps");
@@ -274,6 +281,15 @@ final class Model {
     }
   }
 
+  static class SizePreset {
+    String name;
+    int width, height;
+
+    String display() {
+      return name + " · " + width + " × " + height;
+    }
+  }
+
   static class Level {
     int schemaVersion, width, height;
     String packId, packVersion, mapId, name, notes = "";
@@ -291,9 +307,7 @@ final class Model {
       m.height = h;
       m.layers = new ArrayList<>();
       m.dimensions();
-      check(
-          p.layers.stream().filter(Layer::tile).count() * w * h <= 1048576,
-          "Too many tile cells across layers");
+      tileBudget(p, w, h);
       for (Layer l : p.layers) {
         Layer copy = JSON.fromJson(JSON.toJson(l), Layer.class);
         copy.addOnUpgrade = null;
@@ -304,7 +318,17 @@ final class Model {
       return m;
     }
 
+    static void tileBudget(Pack pack, int width, int height) {
+      check(
+          pack.layers.stream().filter(Layer::tile).count() * width * height <= 1048576,
+          "Too many tile cells across layers");
+    }
+
     void dimensions() {
+      dimensions(width, height);
+    }
+
+    static void dimensions(int width, int height) {
       check(
           width > 0
               && height > 0

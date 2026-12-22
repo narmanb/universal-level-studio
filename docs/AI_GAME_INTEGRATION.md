@@ -16,9 +16,11 @@ contract](MAP_FORMAT.md) and a [working export](../examples/landing.level.zip).
 > properties and one tiny starter level. Read docs/AUTOTILING.md. Check every biome,
 > material and overlay against the game renderer. Use pack schema 2 for
 > neighbor masks and position patterns. Map corner sets onto Studio corners.
-> Verify edits across patch boundaries and document manual assets. Define the
-> units, anchors, semantic roles, spawn constraints and level connections
-> this game uses. Keep behavior in the game. Include no executable content,
+> Verify edits across patch boundaries and document manual assets.
+> For procedural chunks, copy the game generator’s supported dimensions into
+> sizePresets and validate the exported map against the game’s chunk rules.
+> Define the units, anchors, semantic roles, spawn constraints and level
+> connections this game uses. Keep behavior in the game. Include no executable content,
 > external dependencies, credentials or unrelated files in the ZIP. Build
 > with studio/tools/pack.py and verify import in Studio.
 >

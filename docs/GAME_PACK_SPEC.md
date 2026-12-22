@@ -173,3 +173,33 @@ its adjacent cells in that layer. Other layers and manual tile sprites stay
 as authored. With Auto off, edits use the exact selected tile. With Auto
 on, Fill treats different sprites from the same family as the same terrain.
 Existing maps keep their saved Auto setting when a pack is upgraded.
+
+## Map size presets
+
+Studio 0.5 reads the optional top-level `sizePresets` array in either pack
+schema. Each of up to 32 entries has a `name`, `width` in columns, and
+`height` in rows. Studio shows the entries in order under **New level**.
+**Custom** allows dimensions within Studio's map limits. Presets guide
+creation. They do not change the map JSON or enforce game-specific rules.
+
+The Neon Descent Godot floor generator's eight size options can be copied
+into a game pack. Verify the list against the game's
+`scripts/world/floor_gen.gd` when the generator changes.
+
+```json
+{
+  "sizePresets": [
+    {"name": "Room", "width": 14, "height": 9},
+    {"name": "Room with foundation", "width": 14, "height": 12},
+    {"name": "Wide room", "width": 28, "height": 9},
+    {"name": "Wide room with foundation", "width": 28, "height": 12},
+    {"name": "Tall room", "width": 14, "height": 21},
+    {"name": "Tall room with foundation", "width": 14, "height": 24},
+    {"name": "Big room", "width": 28, "height": 21},
+    {"name": "Big room with foundation", "width": 28, "height": 24}
+  ]
+}
+```
+
+A game-side converter still needs to write the game's chunk schema and
+validate its room roles, entry points and placement rules.

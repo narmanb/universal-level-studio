@@ -428,7 +428,7 @@ public final class Workspace extends Controls {
     if (getPackageName().endsWith(".classic.standalone.debug"))
       items.add("Open classic NotTiled · TMX and JSON");
     menu(
-        project.pack.displayName + " · " + ed.map.mapId,
+        project.pack.displayName + " · " + ed.map.name,
         items,
         i -> {
           if ((i == 1 || i == 2 || i == 3 || i == 5 || i == 6 || i == 12)
@@ -500,6 +500,9 @@ public final class Workspace extends Controls {
     Form f = new Form();
     EditText name = f.field("Name", ed.map.name, false),
         notes = f.field("Notes for the game developer", ed.map.notes, true);
+    TextView mapId = label("Level ID  " + ed.map.mapId, MINT, 13);
+    mapId.setTextIsSelectable(true);
+    f.body.addView(mapId);
     f.show(
         "Level details",
         () ->
@@ -512,25 +515,64 @@ public final class Workspace extends Controls {
 
   void newLevel(boolean copy) {
     Form f = new Form();
-    EditText id = f.field("Stable ID", "", false),
-        name = f.field("Name", copy ? ed.map.name + " copy" : "", false);
+    EditText name = f.field("Name", copy ? ed.map.name + " copy" : "", false);
+    List<SizePreset> presets = project.pack.sizePresets;
+    Spinner size = null;
+    if (!copy && !presets.isEmpty()) {
+      List<String> choices = new ArrayList<>();
+      for (SizePreset preset : presets) choices.add(preset.display());
+      choices.add("Custom");
+      size = f.choice("Size", choices, 0);
+    }
     EditText w = copy ? null : f.number("Columns", ed.map.width),
         h = copy ? null : f.number("Rows", ed.map.height);
+    EditText id = f.field("Level ID (optional)", "", false);
+    id.setHint("Generated automatically");
+    Spinner picker = size;
+    if (picker != null) {
+      picker.setOnItemSelectedListener(
+          new AdapterView.OnItemSelectedListener() {
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long item) {
+              boolean custom = position == presets.size();
+              w.setEnabled(custom);
+              h.setEnabled(custom);
+              if (!custom) {
+                SizePreset preset = presets.get(position);
+                w.setText(Integer.toString(preset.width));
+                h.setText(Integer.toString(preset.height));
+              }
+            }
+
+            public void onNothingSelected(AdapterView<?> parent) {}
+          });
+    }
     f.show(
         copy ? "Duplicate level" : "New level",
         () -> {
-          Level m =
-              copy
-                  ? JSON.fromJson(JSON.toJson(ed.map), Level.class)
-                  : Level.blank(project.pack, value(id), value(name), integer(w), integer(h));
-          m.mapId = value(id);
-          m.name = value(name);
-          m.validate(project.pack, null);
-          check(!Files.exists(project.path(m.mapId)), "Map already exists: " + m.mapId);
+          String key = value(id).trim(), title = value(name).trim();
+          check(Model.label(title), "Enter a level name");
+          Library.Project target = project;
+          if (!key.isEmpty()) check(!Files.exists(target.path(key)), "Map already exists: " + key);
+          Level source = copy ? ed.map : null;
+          int position = picker == null ? presets.size() : picker.getSelectedItemPosition();
+          SizePreset preset =
+              position >= 0 && position < presets.size() ? presets.get(position) : null;
+          int width = copy ? source.width : preset == null ? integer(w) : preset.width;
+          int height = copy ? source.height : preset == null ? integer(h) : preset.height;
+          Level.dimensions(width, height);
           work(
               () -> {
-                project.add(m);
-                return () -> open(project, m);
+                String mapId = key.isEmpty() ? target.newMapId() : key;
+                Level map;
+                if (copy) {
+                  map = JSON.fromJson(JSON.toJson(source), Level.class);
+                  map.name = title;
+                  target.addCopy(map, mapId);
+                } else {
+                  map = Level.blank(target.pack, mapId, title, width, height);
+                  target.add(map);
+                }
+                return () -> open(target, map);
               });
         });
   }
@@ -559,10 +601,22 @@ public final class Workspace extends Controls {
   }
 
   void levels(Library.Project p) {
-    safe(
+    work(
         () -> {
           List<String> keys = new ArrayList<>(p.ids());
-          menu(p.pack.displayName + " · levels", keys, i -> work(() -> load(p, keys.get(i))));
+          List<String> options = new ArrayList<>();
+          for (String key : keys) {
+            try {
+              Level map = p.load(key);
+              String shortId = key.length() > 12 ? key.substring(0, 8) : key;
+              options.add(map.name + " · " + map.width + " × " + map.height + " · " + shortId);
+            } catch (IOException | IllegalArgumentException e) {
+              options.add(key);
+            }
+          }
+          return () ->
+              menu(
+                  p.pack.displayName + " · levels", options, i -> work(() -> load(p, keys.get(i))));
         });
   }
 

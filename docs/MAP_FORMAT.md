@@ -72,3 +72,12 @@ parameters for object consumers. Use the canonical JSON sidecar for stable
 identity, brush rules, constraints, custom types and reimport. Changes made
 only to TMX do not flow back into the ZIP importer. Keep existing native
 TMX/JSON projects in classic NotTiled.
+
+## Level identity
+
+Studio generates a random UUID when you leave the optional **Level ID**
+blank on a new level or duplicate. You can enter a permanent ID manually.
+Studio checks for an existing file with that ID in the installed project
+before creating a level. Keep `mapId` stable across display name changes
+and pack revisions. Exporters and game loaders should use the pair
+`packId` and `mapId` to identify a level across games.
