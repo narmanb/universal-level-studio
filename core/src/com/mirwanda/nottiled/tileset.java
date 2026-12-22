@@ -434,26 +434,19 @@ public class tileset
 		return source;
 	}
 
-	private Map<String, List<Integer>> terrainTileMap = null;
+	private TerrainRules<Integer> terrainTileMap = null;
 
 	public List<Integer> getTilesByTerrain(String terrainStr) {
 		if (terrainTileMap == null) {
-			terrainTileMap = new HashMap<String, List<Integer>>();
+			terrainTileMap = new TerrainRules<>();
 			for (int i = 0; i < tiles.size(); i++) {
 				tile t = tiles.get(i);
 				if (collection && !hasTileImage(t.getTileID()))
 					continue;
-				String key = t.getTerrainString();
-				List<Integer> list = terrainTileMap.get(key);
-				if (list == null) {
-					list = new ArrayList<Integer>();
-					terrainTileMap.put(key, list);
-				}
-				list.add(i);
+				terrainTileMap.add(t.getTerrainString(), i);
 			}
 		}
-		List<Integer> result = terrainTileMap.get(terrainStr);
-		return result != null ? result : new ArrayList<Integer>(0);
+		return terrainTileMap.lookup(terrainStr);
 	}
 
 	public void clearTerrainCache() {

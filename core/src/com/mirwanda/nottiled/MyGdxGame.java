@@ -31709,7 +31709,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
     }
 
     private EdgeFillSample macroSampleForTerrainPattern(int direction, int[] aa, int[] bb) {
-        int[] cc = terrainInt(direction, aa, bb);
+        int[] cc = TerrainRules.terrainInt(direction, aa, bb);
         String ccStr = cc[0] + "," + cc[1] + "," + cc[2] + "," + cc[3];
         return macroEdgeFillSampleFromGids(macroTerrain.getGidsByTerrain(ccStr));
     }
@@ -31750,7 +31750,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
     private EdgeFillSample tilesetSampleForTerrainPattern(int fillTset, int direction, int[] aa, int[] bb) {
         if (fillTset < 0 || fillTset >= tilesets.size())
             return null;
-        int[] cc = terrainInt(direction, aa, bb);
+        int[] cc = TerrainRules.terrainInt(direction, aa, bb);
         String ccStr = cc[0] + "," + cc[1] + "," + cc[2] + "," + cc[3];
         java.util.List<Integer> lint = new java.util.ArrayList<Integer>(
                 tilesets.get(fillTset).getTilesByTerrain(ccStr));
@@ -38192,7 +38192,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
 
     private void applyAutotileOverwrite(int direction, int gogo, int[] aa) {
         int[] empty = new int[] { -1, -1, -1, -1 };
-        int[] cc = terrainInt(direction, aa, empty);
+        int[] cc = TerrainRules.terrainInt(direction, aa, empty);
         String ccStr = cc[0] + "," + cc[1] + "," + cc[2] + "," + cc[3];
         if (isMacroTerrainPaintMode()) {
             placeMacroAutotileCandidate(gogo, ccStr);
@@ -38282,7 +38282,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
             } else {
                 bb = new int[] { -1, -1, -1, -1 };
             }
-            cc = terrainInt(i, aa, bb);
+            cc = TerrainRules.terrainInt(i, aa, bb);
 
             ///
             lint.clear();
@@ -38410,7 +38410,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
                 int[] cc = null;
 
                 if (bb != null) {
-                    cc = terrainInt(i, aa, bb);
+                    cc = TerrainRules.terrainInt(i, aa, bb);
                     // log(cc[0]+","+cc[1]+","+cc[2]+","+cc[3]);
                     String ccStr = cc[0] + "," + cc[1] + "," + cc[2] + "," + cc[3];
                     if (isMacroTerrainPaintMode()) {
@@ -38559,7 +38559,7 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
                 continue;
 
             tile x = tilesets.get(seltset).getTiles().get(sears.get(s).id);
-            int[] cc = terrainInt(i, x.getTerrain(), tujuan);
+            int[] cc = TerrainRules.terrainInt(i, x.getTerrain(), tujuan);
             if (x.getTerrainString().equalsIgnoreCase(cc[0] + "," + cc[1] + "," + cc[2] + "," + cc[3])) {
                 // final destination achieved
                 sears.get(s).dest = true;
@@ -38587,44 +38587,6 @@ public class MyGdxGame extends ApplicationAdapter implements GestureListener {
         if (check == sears.size())
             return true;
         return false;
-    }
-
-    private int[] terrainInt(int direction, int[] aa, int[] bb) {
-        if (aa == null)
-            aa = new int[] { -1, -1, -1, -1 };
-        if (bb == null)
-            bb = new int[] { -1, -1, -1, -1 };
-        int[] cc = null;
-        switch (direction) {
-            case 0:
-                cc = new int[] { bb[0], bb[1], bb[2], aa[3] };
-                break;
-            case 1:
-                cc = new int[] { bb[0], bb[1], aa[2], aa[3] };
-                break;
-            case 2:
-                cc = new int[] { bb[0], bb[1], aa[2], bb[3] };
-                break;
-            case 3:
-                cc = new int[] { bb[0], aa[1], bb[2], aa[3] };
-                break;
-            case 4:
-                cc = new int[] { aa[0], bb[1], aa[2], bb[3] };
-                break;
-            case 5:
-                cc = new int[] { bb[0], aa[1], bb[2], bb[3] };
-                break;
-            case 6:
-                cc = new int[] { aa[0], aa[1], bb[2], bb[3] };
-                break;
-            case 7:
-                cc = new int[] { aa[0], bb[1], bb[2], bb[3] };
-                break;
-            case 8:
-                cc = new int[] { aa[0], aa[1], aa[2], aa[3] };
-                break;
-        }
-        return cc;
     }
 
     private boolean tapped(Vector3 touch2, gui gui) {
