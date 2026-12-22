@@ -7,7 +7,7 @@ import java.util.*;
 import java.util.function.Function;
 
 final class Model {
-    static final Gson JSON = new GsonBuilder().setStrictness(Strictness.STRICT).disableHtmlEscaping().create();
+    static final Gson JSON = new GsonBuilder().registerTypeAdapterFactory(new JsonGuard()).setStrictness(Strictness.STRICT).disableHtmlEscaping().create();
     static void check(boolean ok, String why) {
         if (!ok) throw new IllegalArgumentException(why);
     }
@@ -68,6 +68,7 @@ final class Model {
                 check(l!=null && l.accepts(a),"Wrong default layer: "+a.id);
                 check(a.originX>=0 && a.originX<=1 && a.originY>=0 && a.originY<=1 && a.tags!=null,"Invalid origin/tags: "+a.id);
                 if(!a.marker()) check(a.image!=null && a.image.startsWith("assets/") && a.image.endsWith(".png"),"Missing PNG: "+a.id);
+                if(a.marker())check(a.image==null&&a.frame==null,"Marker cannot have a sprite");
                 if(!a.tile())check(types.containsKey(a.entityTypeId),"Unknown type: "+a.id);
                 if(a.corners!=null) {
                     check(a.tile() && a.corners.length==4,"Expected four corners: "+a.id);
@@ -131,7 +132,7 @@ final class Model {
         Map<String,String> options;
         void validate(Pack p) {
             check(label(label)&&Arrays.asList("string","text","integer","decimal","boolean","enum","asset","entity","map").contains(type),"Invalid field "+id);
-            check((min==null||max==null||min<=max)&&(step==null||step>0),"Bad range: "+id);
+            check((min==null||Double.isFinite(min))&&(max==null||Double.isFinite(max))&&(min==null||max==null||min<=max)&&(step==null||(Double.isFinite(step)&&step>0)),"Bad range: "+id);
             if(type.equals("enum")) check(options!=null&&!options.isEmpty()&&options.values().stream().allMatch(Model::label),"Bad options: "+id);
             verify(initial,p,null,null);
         }
@@ -155,6 +156,7 @@ final class Model {
             String s=j.getAsString();
             if(type.equals("enum"))check(options.containsKey(s),error);
             if(s.isEmpty())return;
+            if(type.equals("entity")||type.equals("map"))id(s);
             if(type.equals("asset"))check(p.art.containsKey(s),"Missing asset "+s);
             if(type.equals("entity")&&instances!=null)check(instances.contains(s),"Missing instance "+s);
             if(type.equals("map")&&maps!=null)check(maps.contains(s),"Missing map "+s);
@@ -190,7 +192,7 @@ final class Model {
                 l.validate();
                 if(l.tile()){
                     check(l.tiles!=null&&l.tiles.length==width*height && l.objects.isEmpty() && (cells+=l.tiles.length)<=1048576,"Invalid grid: "+l.id);
-                    for(String tile:l.tiles)if(tile!=null)check(l.accepts(p.art.get(tile)),"Unknown or incompatible tile "+tile);
+                    for(String tile:l.tiles)if(tile!=null && !l.accepts(p.art.get(tile)))throw new IllegalArgumentException("Unknown or incompatible tile "+tile);
                 }else{
                     check(l.tiles==null,"Unexpected tiles");
                     for(Entity e:l.objects){
@@ -198,6 +200,7 @@ final class Model {
                         Asset a=p.art.get(e.assetId);
                         check(l.accepts(a)&&a.entityTypeId.equals(e.typeId),"Wrong asset or type: "+e.assetId);
                         Type type=p.types.get(e.typeId);
+                        check(e.properties!=null,"Missing properties: "+e.instanceId);
                         check(type.maxInstances==0 || counts.merge(e.typeId,1,Integer::sum)<=type.maxInstances,"Instance limit for "+e.typeId);
                         check(Math.abs(e.x)<=1e6&&Math.abs(e.y)<=1e6&&Math.abs(e.rotationDegrees)<=36000 && e.width>0&&e.height>0&&e.width<=8192&&e.height<=8192,"Invalid transform: "+e.assetId);
                     }
@@ -224,11 +227,11 @@ final class Model {
         }
     }
     static class Entity {
-        String instanceId=uid(),assetId,typeId;
+        String instanceId,assetId,typeId;
         float x,y,rotationDegrees,width,height;
         JsonObject properties=new JsonObject();
         static Entity place(Pack p,Asset a,float x,float y){
-            Entity e=new Entity();e.assetId=a.id;e.typeId=a.entityTypeId;e.x=x;e.y=y;
+            Entity e=new Entity();e.instanceId=uid();e.assetId=a.id;e.typeId=a.entityTypeId;e.x=x;e.y=y;
             e.width=a.marker()?p.tileWidth:a.frame[2];e.height=a.marker()?p.tileHeight:a.frame[3];
             for(Field f:p.types.get(a.entityTypeId).fields)e.properties.add(f.id,f.initial.deepCopy());
             return e;

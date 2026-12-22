@@ -93,8 +93,15 @@ final class Board extends View {
                 ed.begin();editing=true;
             }
             Entity e=ed.selection();Asset a=scene.pack.art.get(e.assetId);
-            e.x=anchor(x+(moving?grabX:0),w,a.originX);
-            e.y=anchor(y+(moving?grabY:0),h,a.originY);
+            if(moving){
+                e.x=x+grabX;e.y=y+grabY;
+                if(snap){
+                    e.x=(Math.round(e.x/w-a.originX)+a.originX)*w;
+                    e.y=(Math.round(e.y/h-a.originY)+a.originY)*h;
+                }
+            }else{
+                e.x=anchor(x,w,a.originX);e.y=anchor(y,h,a.originY);
+            }
         }else if(editing && (u!=x1||v!=y1)){
             if(ed.tool==Tool.Brush||ed.tool==Tool.Erase)Editor.draw(Tool.Line,x1,y1,u,v,ed::dab);
             x1=u;y1=v;

@@ -36,7 +36,7 @@ public final class Workspace extends Controls {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         prefs=getSharedPreferences("workspace",MODE_PRIVATE);
-        root=box(false);root.setBackgroundColor(DARK);
+        root=box(false);root.setBackgroundColor(DARK);root.setMotionEventSplittingEnabled(false);
         if(Build.VERSION.SDK_INT>=30)getWindow().setDecorFitsSystemWindows(false);
         root.setOnApplyWindowInsetsListener((v,in)->{
             int a=in.getSystemWindowInsetLeft(),b=in.getSystemWindowInsetTop(),c=in.getSystemWindowInsetRight(),d=in.getSystemWindowInsetBottom();
@@ -82,7 +82,7 @@ public final class Workspace extends Controls {
         return ()->open(p,m);
     }
     void open(Library.Project p,Level m){
-        revision++;status="Saved";project=p;scene=new Scene(p);ed=new Editor(p.pack,m);
+        revision++;status="Saved";project=p;scene=new Scene(p);ed=new Editor(p.pack,m);ed.radius=prefs.getInt("radius",0);ed.shape=Editor.Shape.values()[prefs.getInt("shape",0)];
         prefs.edit().putString("last",p.pack.key()).putString("map",m.mapId).apply();
         recent.clear();
         for(String key:prefs.getString("recent/"+p.pack.packId,"").split(","))if(p.pack.art.containsKey(key))recent.add(key);
@@ -107,7 +107,7 @@ public final class Workspace extends Controls {
         remember("full",full);
     }
     public void onConfigurationChanged(Configuration c){
-        super.onConfigurationChanged(c);if(board!=null){board.cancel();refresh();}
+        super.onConfigurationChanged(c);if(board!=null){board.cancel();if(left&&right&&c.screenWidthDp<600)left=false;refresh();}
     }
     void choose(Asset a){
         ed.choose(a);recent.remove(a.id);recent.add(0,a.id);
@@ -192,7 +192,7 @@ public final class Workspace extends Controls {
         f.show("Canvas",()->{
             ed.radius=size.getSelectedItemPosition();ed.shape=Editor.Shape.values()[shape.getSelectedItemPosition()];
             board.grid=grid.isChecked();board.snap=snap.isChecked();board.markers=markers.isChecked();board.classic=classic.isChecked();
-            prefs.edit().putBoolean("grid",board.grid).putBoolean("snap",board.snap).putBoolean("markers",board.markers).putBoolean("classic",board.classic).apply();refresh();
+            prefs.edit().putInt("radius",ed.radius).putInt("shape",ed.shape.ordinal()).putBoolean("grid",board.grid).putBoolean("snap",board.snap).putBoolean("markers",board.markers).putBoolean("classic",board.classic).apply();refresh();
         });
     }
     void files(){

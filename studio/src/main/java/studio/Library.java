@@ -23,6 +23,7 @@ final class Library {
     static <T>T parse(Path path,Class<T> type)throws IOException{
         check(Files.isRegularFile(path),"Missing "+path.getFileName());
         try(Reader r=Files.newBufferedReader(path)){
+            new JsonGuard().scan(path);
             T obj=JSON.fromJson(r,type);
             check(obj!=null,"Empty file "+path.getFileName());
             return obj;
@@ -36,6 +37,7 @@ final class Library {
         Path temp=Files.createTempFile(path.getParent(),".save",".tmp");
         try {
             try(FileOutputStream out=new FileOutputStream(temp.toFile())){out.write(bytes);out.getFD().sync();}
+            new JsonGuard().scan(temp);
             Files.move(temp,path,StandardCopyOption.ATOMIC_MOVE,StandardCopyOption.REPLACE_EXISTING);
         }finally{Files.deleteIfExists(temp);}
     }
