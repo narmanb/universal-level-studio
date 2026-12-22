@@ -10,7 +10,7 @@ def sharedTerrain = tasks.register("sharedTerrain", Sync) {
     into layout.buildDirectory.dir("generated/terrain")
 }
 android {
-    namespace "studio"
+    namespace "dev.narmanb.studio"
     compileSdk 36
     defaultConfig {
         applicationId "dev.narmanb.universallevelstudio"

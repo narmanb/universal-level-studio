@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Level inspector</title>
+<style>body{max-width:60rem;margin:3rem auto;padding:1rem;background:#142231;color:#e5edf4;font:16px system-ui}h1{color:#75e3bc}pre{white-space:pre-wrap}</style>
+<h1>Level inspector</h1>
+<p>Choose the extracted level folder containing pack.json and maps.</p>
+<input type="file" webkitdirectory multiple>
+<pre></pre>
+<script src="inspect.js"></script>
+<script>
+document.querySelector("input").onchange = async event => {
+  const files = Array.from(event.target.files);
+  const read = async path => JSON.parse(await files.find(f => f.webkitRelativePath.split("/").slice(1).join("/") === path).text());
+  const report = document.querySelector("pre");
+  try {
+    const meta = await read("level-package.json");
+    const result = inspectLevel(await read("pack.json"), await read("maps/" + meta.mapId + ".json"));
+    report.textContent = JSON.stringify(result, null, 2);
+  } catch (e) { report.textContent = "Cannot read this level. " + e.message; }
+};
+</script>

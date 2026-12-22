@@ -197,3 +197,23 @@ task run(type: Exec) {
     def adb = path + "/platform-tools/adb"
     commandLine "$adb", 'shell', 'am', 'start', '-n', 'com.mirwanda.nottiled/com.mirwanda.nottiled.AndroidLauncher'
 }
+
+// Optional local build with the original libGDX editor in the same APK.
+// Keep the classic targets and their manifests unchanged by default.
+if (project.hasProperty("studioWithClassic")) {
+    android {
+        defaultConfig {
+            applicationId "dev.narmanb.universallevelstudio.classic"
+            minSdkVersion 26
+        }
+        sourceSets.main.assets.srcDir file("../studio/src/main/assets")
+        sourceSets.standaloneDebug {
+            manifest.srcFile "../studio/classic/AndroidManifest.xml"
+            java.srcDir "../studio/src/main/java"
+            res.srcDir "../studio/src/main/res"
+        }
+    }
+    dependencies {
+        debugImplementation "com.google.code.gson:gson:2.13.2"
+    }
+}
