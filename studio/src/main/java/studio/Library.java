@@ -138,6 +138,36 @@ final class Library {
     }
   }
 
+  // Upgrade only families that gained a pattern. Keep authored masks, even in manual maps.
+  private static void applyNewPatterns(Level level, Pack previous, Pack next) {
+    Map<String, List<String>> replacements = new HashMap<>();
+    for (NeighborTerrain rule : next.neighborTerrains) {
+      int size = rule.patchSize();
+      if (size == 1) continue;
+      for (int start = 0; start < rule.variants.size(); start += size) {
+        String base = rule.variants.get(start);
+        Asset old = previous.art.get(base);
+        if (old != null && (old.neighborTerrain == null || old.neighborTerrain.patchSize() == 1)) {
+          replacements.put(base, rule.variants.subList(start, start + size));
+        }
+      }
+    }
+    if (replacements.isEmpty()) return;
+    for (Layer layer : level.layers) {
+      if (!layer.tile()) continue;
+      for (int i = 0; i < layer.tiles.length; i++) {
+        String key = layer.tiles[i];
+        List<String> patch = replacements.get(key);
+        if (patch == null) continue;
+        NeighborTerrain rule = next.art.get(key).neighborTerrain;
+        int x = i % level.width, y = i / level.width;
+        String replacement =
+            patch.get((y % rule.patternHeight) * rule.patternWidth + x % rule.patternWidth);
+        if (replacement != null) layer.tiles[i] = replacement;
+      }
+    }
+  }
+
   static final class Manifest {
     int schemaVersion;
     String packId, packVersion, mapId;
@@ -223,7 +253,7 @@ final class Library {
               "Upgrade from "
                   + prior.packVersion
                   + ". Old version stays available.\nAdded "
-                  + added
+                  + (added.size() > 20 ? added.size() + " assets" : added)
                   + "\nRemoved "
                   + removed;
           for (String key : previous.ids()) {
@@ -233,6 +263,7 @@ final class Library {
                 !Files.exists(project.path(key)),
                 "Map ID conflicts with update. Install the pack first.");
             try {
+              applyNewPatterns(m, previous.pack, p);
               project.add(m);
             } catch (IllegalArgumentException e) {
               throw new IllegalArgumentException(

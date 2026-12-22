@@ -145,12 +145,21 @@ Do not assign a variant to more than one rule or combine it with corners.
 | `outsideMatches` | Treat out-of-map cells as matching, default false |
 | `gateDiagonals` | For eight neighbors, count a diagonal only where both bordering sides match, default false |
 | `invert` | Invert the mask after testing connectivity and gating, default false |
-| `variants` | 16 or 256 asset IDs indexed by the resulting mask. A repeated ID reuses a frame. Null leaves the existing tile alone and produces a warning when used |
+| `patternWidth`, `patternHeight` | Optional dimensions in tiles, each 1–64, default 1 |
+| `variants` | 16 or 256 masks, each with `patternWidth × patternHeight` asset IDs. A repeated ID reuses a frame. Null leaves the existing tile alone and produces a warning when used |
 
 The mask bits are N, E, S, W (1, 2, 4, 8), then NE, SE, SW, NW
 (16, 32, 64, 128). For group rules, use the same `connectGroup` on all the
 family's assets. Manual tiles may declare a group so connected terrain can
 recognize their edges. A pack can declare up to 256 rules.
+
+List masks in numeric order. Within each mask, list pieces left to right,
+then top to bottom. Studio anchors the pattern at map cell (0, 0). A 4×4
+pattern with four neighbors uses 256 entries. Cell (x, y) selects entry
+`mask * 16 + (y % 4) * 4 + (x % 4)`, so separate strokes line up.
+For upgrades from single-frame terrain, keep the previous asset ID as
+the first piece of each mask. Studio uses that ID to select the matching
+piece in the upgraded copy, preserving the saved edge shape.
 
 Ruin Digger rock uses four neighbors, `match: "occupied"`, `invert: true`,
 and `outsideMatches: true`. Its mask describes exposed sides in the same

@@ -46,6 +46,10 @@ final class Editor {
     layer().tiles = layer().tiles.clone();
     layer().tiles[tileSelection] = null;
     if (target >= 0) layer().tiles[target] = source;
+    if (map.autoTile) {
+      refreshAround(tileSelection % map.width, tileSelection / map.width, layer().tiles);
+      if (target >= 0) refreshAround(target % map.width, target / map.width, layer().tiles);
+    }
     tileSelection = target;
   }
 
@@ -273,6 +277,10 @@ final class Editor {
     if (erase ? old != null && old.corners != null : asset.center()) {
       stampCorners(x, y, erase, tiles, pos);
     }
+    refreshAround(x, y, tiles);
+  }
+
+  private void refreshAround(int x, int y, String[] tiles) {
     if (!pack.neighborTerrains.isEmpty()) {
       for (int dy = -1; dy <= 1; dy++)
         for (int dx = -1; dx <= 1; dx++)

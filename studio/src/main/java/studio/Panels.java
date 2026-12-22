@@ -148,6 +148,11 @@ final class Panels {
     }
     Map<String, List<Asset>> groups = new TreeMap<>();
     for (Asset a : pack.assets) {
+      if (ed.map.autoTile
+          && a.neighborTerrain != null
+          && a.neighborTerrain.patchSize() > 1
+          && !a.id.equals(a.neighborTerrain.variants.get(0))
+          && a.neighborTerrain.variants.get(0) != null) continue;
       if (!query.isEmpty()
           && !(a.displayName + " " + a.id + " " + a.category + " " + a.tags)
               .toLowerCase(Locale.ROOT)

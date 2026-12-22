@@ -124,4 +124,38 @@ public class NeighborTerrainTest {
     pack.neighborTerrains.get(0).variants.set(3, "missing");
     assertThrows(IllegalArgumentException.class, pack::prepare);
   }
+
+  @Test
+  public void patternUsesMapCoordinatesAcrossBrushStrokesAndMasks() {
+    Pack pack = pack();
+    NeighborTerrain rule = pack.neighborTerrains.get(0);
+    rule.patternWidth = rule.patternHeight = 4;
+    assertThrows(IllegalArgumentException.class, pack::prepare);
+    rule.variants.clear();
+    for (int mask = 0; mask < 16; mask++) {
+      for (int phase = 0; phase < 16; phase++) {
+        String id = "piece-" + mask + "-" + phase;
+        pack.assets.add(tile(id));
+        rule.variants.add(id);
+      }
+    }
+    pack.prepare();
+    Editor editor = new Editor(pack, Level.blank(pack, "cave", "Cave", 8, 4));
+    editor.choose(pack.art.get("piece-0-0"));
+    for (int x = 0; x < 8; x++) {
+      editor.startTiles();
+      editor.dab(x, 3);
+      editor.commit();
+    }
+    for (int x = 0; x < 8; x++)
+      assertEquals("piece-1-" + (12 + x % 4), editor.layer().tiles[24 + x]);
+    editor.tool = Editor.Tool.Erase;
+    editor.startTiles();
+    editor.dab(4, 3);
+    editor.commit();
+    assertEquals("piece-3-15", editor.layer().tiles[27]);
+    assertEquals("piece-9-13", editor.layer().tiles[29]);
+    editor.travel(false);
+    assertEquals("piece-1-12", editor.layer().tiles[28]);
+  }
 }

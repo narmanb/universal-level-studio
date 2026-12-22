@@ -19,7 +19,14 @@ final class NeighborTerrain {
   boolean invert;
   boolean outsideMatches;
   boolean gateDiagonals;
+  // Each neighbor mask owns a row-major patch, anchored at map cell (0, 0).
+  int patternWidth = 1;
+  int patternHeight = 1;
   List<String> variants;
+
+  int patchSize() {
+    return patternWidth * patternHeight;
+  }
 
   void bind(Map<String, Asset> art, List<String> warnings) {
     check(
@@ -28,7 +35,11 @@ final class NeighborTerrain {
     check(neighbors == 4 || neighbors == 8, "Expected four or eight neighbors: " + id);
     check(!gateDiagonals || neighbors == 8, "Diagonal gating requires eight neighbors: " + id);
     check(
-        variants != null && variants.size() == 1 << neighbors, "Incorrect mask table size: " + id);
+        patternWidth >= 1 && patternWidth <= 64 && patternHeight >= 1 && patternHeight <= 64,
+        "Invalid terrain pattern dimensions: " + id);
+    check(
+        variants != null && variants.size() == (1 << neighbors) * patchSize(),
+        "Incorrect mask table size: " + id);
     Set<String> used = new HashSet<>();
     String group = null;
     for (String key : variants) {
@@ -45,9 +56,10 @@ final class NeighborTerrain {
       asset.neighborTerrain = this;
     }
     check(!used.isEmpty(), "No terrain variants: " + id);
-    for (int mask = 0; mask < variants.size(); mask++) {
+    for (int index = 0; index < variants.size(); index++) {
+      int mask = index / patchSize();
       if (gateDiagonals && gate(mask ^ inversionMask()) != (mask ^ inversionMask())) continue;
-      if (variants.get(mask) == null) {
+      if (variants.get(index) == null) {
         warnings.add("Incomplete neighbor terrain: " + id);
         break;
       }
@@ -85,6 +97,7 @@ final class NeighborTerrain {
       if (connected) mask |= 1 << i;
     }
     if (gateDiagonals) mask = gate(mask);
-    return variants.get(mask ^ inversionMask());
+    int phase = (y % patternHeight) * patternWidth + (x % patternWidth);
+    return variants.get((mask ^ inversionMask()) * patchSize() + phase);
   }
 }
