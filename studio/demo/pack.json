@@ -1,0 +1,967 @@
+{
+  "schemaVersion": 1,
+  "packId": "studio.reedbank",
+  "packVersion": "1.0.0",
+  "displayName": "Reedbank",
+  "tileWidth": 16,
+  "tileHeight": 16,
+  "layers": [
+    {
+      "id": "ground",
+      "name": "Ground",
+      "kind": "tile"
+    },
+    {
+      "id": "props",
+      "name": "Props",
+      "kind": "object"
+    },
+    {
+      "id": "actors",
+      "name": "Actors",
+      "kind": "object"
+    },
+    {
+      "id": "regions",
+      "name": "Regions",
+      "kind": "object"
+    }
+  ],
+  "assets": [
+    {
+      "id": "grass",
+      "displayName": "Grass",
+      "category": "Terrain",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        0,
+        0,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "grass",
+        "grass",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-1",
+      "displayName": "Bank-1",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        16,
+        0,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "grass",
+        "grass",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-2",
+      "displayName": "Bank-2",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        32,
+        0,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "water",
+        "grass",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-3",
+      "displayName": "Bank-3",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        48,
+        0,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "water",
+        "grass",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-4",
+      "displayName": "Bank-4",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        0,
+        16,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "grass",
+        "water",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-5",
+      "displayName": "Bank-5",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "grass",
+        "water",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-6",
+      "displayName": "Bank-6",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        32,
+        16,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "water",
+        "water",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-7",
+      "displayName": "Bank-7",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        48,
+        16,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "water",
+        "water",
+        "grass"
+      ]
+    },
+    {
+      "id": "bank-8",
+      "displayName": "Bank-8",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        0,
+        32,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "grass",
+        "grass",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-9",
+      "displayName": "Bank-9",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        16,
+        32,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "grass",
+        "grass",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-10",
+      "displayName": "Bank-10",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        32,
+        32,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "water",
+        "grass",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-11",
+      "displayName": "Bank-11",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        48,
+        32,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "water",
+        "grass",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-12",
+      "displayName": "Bank-12",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        0,
+        48,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "grass",
+        "water",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-13",
+      "displayName": "Bank-13",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        16,
+        48,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "grass",
+        "water",
+        "water"
+      ]
+    },
+    {
+      "id": "bank-14",
+      "displayName": "Bank-14",
+      "category": "Terrain/Banks",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        32,
+        48,
+        16,
+        16
+      ],
+      "corners": [
+        "grass",
+        "water",
+        "water",
+        "water"
+      ]
+    },
+    {
+      "id": "water",
+      "displayName": "Water",
+      "category": "Terrain",
+      "kind": "tile",
+      "defaultLayerId": "ground",
+      "image": "assets/banks.png",
+      "frame": [
+        48,
+        48,
+        16,
+        16
+      ],
+      "corners": [
+        "water",
+        "water",
+        "water",
+        "water"
+      ]
+    },
+    {
+      "id": "scout",
+      "displayName": "Scout",
+      "category": "Player/Start",
+      "kind": "entity",
+      "entityTypeId": "scout",
+      "defaultLayerId": "actors",
+      "tags": [
+        "entity",
+        "player"
+      ],
+      "image": "assets/scout.png"
+    },
+    {
+      "id": "slime",
+      "displayName": "Slime",
+      "category": "Enemies/Marsh",
+      "kind": "entity",
+      "entityTypeId": "slime",
+      "defaultLayerId": "actors",
+      "tags": [
+        "entity",
+        "slime"
+      ],
+      "image": "assets/slime.png"
+    },
+    {
+      "id": "chest",
+      "displayName": "Chest",
+      "category": "Objects",
+      "kind": "entity",
+      "entityTypeId": "chest",
+      "defaultLayerId": "props",
+      "tags": [
+        "entity",
+        "chest"
+      ],
+      "image": "assets/chest.png"
+    },
+    {
+      "id": "exit",
+      "displayName": "Exit",
+      "category": "Regions",
+      "kind": "trigger",
+      "entityTypeId": "exit",
+      "defaultLayerId": "regions",
+      "tags": [
+        "trigger",
+        "exit"
+      ]
+    },
+    {
+      "id": "wall",
+      "displayName": "Wall",
+      "category": "Regions",
+      "kind": "collision",
+      "entityTypeId": "wall",
+      "defaultLayerId": "regions",
+      "tags": [
+        "collision",
+        "wall"
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "typeId": "scout",
+      "fields": [
+        {
+          "id": "spawn",
+          "label": "Spawn name",
+          "type": "string",
+          "default": "main"
+        }
+      ],
+      "maxInstances": 1
+    },
+    {
+      "typeId": "slime",
+      "fields": [
+        {
+          "id": "health",
+          "label": "Health",
+          "type": "integer",
+          "default": 25,
+          "min": 1,
+          "max": 999
+        },
+        {
+          "id": "behavior",
+          "label": "Behavior",
+          "type": "enum",
+          "options": {
+            "idle": "Idle",
+            "patrol": "Patrol"
+          },
+          "default": "patrol"
+        },
+        {
+          "id": "respawn",
+          "label": "Respawn",
+          "type": "boolean",
+          "default": false
+        }
+      ],
+      "maxInstances": 0
+    },
+    {
+      "typeId": "chest",
+      "fields": [
+        {
+          "id": "loot",
+          "label": "Loot table",
+          "type": "string",
+          "default": "bronze"
+        }
+      ],
+      "maxInstances": 0
+    },
+    {
+      "typeId": "exit",
+      "fields": [
+        {
+          "id": "target",
+          "label": "Target map ID",
+          "type": "map",
+          "default": ""
+        }
+      ],
+      "maxInstances": 0
+    },
+    {
+      "typeId": "wall",
+      "fields": [],
+      "maxInstances": 0
+    }
+  ],
+  "starterMaps": [
+    {
+      "schemaVersion": 1,
+      "packId": "studio.reedbank",
+      "packVersion": "1.0.0",
+      "mapId": "landing",
+      "name": "Reedbank Landing",
+      "width": 18,
+      "height": 22,
+      "notes": "Scout starts west of the stream. The chest is on the east bank.",
+      "layers": [
+        {
+          "id": "ground",
+          "name": "Ground",
+          "kind": "tile",
+          "objects": [],
+          "tiles": [
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-7",
+            "bank-1",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-8",
+            "bank-14",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-7",
+            "bank-1",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-8",
+            "bank-14",
+            "water",
+            "water",
+            "bank-7",
+            "bank-1",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-8",
+            "bank-14",
+            "water",
+            "water",
+            "bank-7",
+            "bank-1",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-8",
+            "bank-14",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-2",
+            "bank-11",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-13",
+            "bank-4",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "water",
+            "bank-5",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "grass",
+            "bank-10",
+            "water",
+            "water",
+            "water",
+            "bank-7",
+            "bank-1",
+            "grass",
+            "grass",
+            "grass",
+            "grass"
+          ]
+        },
+        {
+          "id": "props",
+          "name": "Props",
+          "kind": "object",
+          "objects": [
+            {
+              "instanceId": "chest-1",
+              "typeId": "chest",
+              "assetId": "chest",
+              "x": 232,
+              "y": 80,
+              "width": 16,
+              "height": 16,
+              "properties": {}
+            }
+          ]
+        },
+        {
+          "id": "actors",
+          "name": "Actors",
+          "kind": "object",
+          "objects": [
+            {
+              "instanceId": "scout-1",
+              "typeId": "scout",
+              "assetId": "scout",
+              "x": 56,
+              "y": 144,
+              "width": 16,
+              "height": 16,
+              "properties": {}
+            },
+            {
+              "instanceId": "slime-1",
+              "typeId": "slime",
+              "assetId": "slime",
+              "x": 216,
+              "y": 192,
+              "width": 16,
+              "height": 16,
+              "properties": {}
+            }
+          ]
+        },
+        {
+          "id": "regions",
+          "name": "Regions",
+          "kind": "object",
+          "objects": [
+            {
+              "instanceId": "wall-1",
+              "typeId": "wall",
+              "assetId": "wall",
+              "x": 40,
+              "y": 256,
+              "width": 16,
+              "height": 16,
+              "properties": {}
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
