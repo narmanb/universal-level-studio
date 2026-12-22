@@ -9,7 +9,7 @@ func _init():
     var meta = JSON.parse_string(zip.read_file("level-package.json").get_string_from_utf8())
     var pack = JSON.parse_string(zip.read_file("pack.json").get_string_from_utf8())
     var level = JSON.parse_string(zip.read_file("maps/%s.json" % meta.mapId).get_string_from_utf8())
-    if pack.schemaVersion != 1 or level.schemaVersion != 1 or pack.packId != level.packId or pack.packVersion != level.packVersion:
+    if (pack.schemaVersion != 1 and pack.schemaVersion != 2) or level.schemaVersion != 1 or pack.packId != level.packId or pack.packVersion != level.packVersion:
         quit(2)
         return
     var art = {}

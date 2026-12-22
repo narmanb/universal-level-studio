@@ -48,6 +48,7 @@ final class Model {
     List<Asset> assets;
     List<Type> entities = new ArrayList<>();
     List<Level> starterMaps = new ArrayList<>();
+    List<NeighborTerrain> neighborTerrains = new ArrayList<>();
     transient Map<String, Asset> art;
     transient Map<String, Type> types;
     transient Map<String, Layer> defaults;
@@ -68,7 +69,10 @@ final class Model {
     }
 
     void prepare() {
-      check(schemaVersion == 1, "Unsupported pack schema " + schemaVersion);
+      check(schemaVersion == 1 || schemaVersion == 2, "Unsupported pack schema " + schemaVersion);
+      check(
+          neighborTerrains != null && (schemaVersion == 2 || neighborTerrains.isEmpty()),
+          "Neighbor terrain requires pack schema 2");
       id(packId);
       check(
           packVersion != null
@@ -89,7 +93,10 @@ final class Model {
       warnings = new ArrayList<>();
       terrain = new TerrainRules<>();
       int n = 0;
-      for (Asset a : assets) a.number = n++;
+      for (Asset a : assets) {
+        a.number = n++;
+        a.neighborTerrain = null;
+      }
       for (Asset a : assets) {
         check(
             label(a.displayName)
@@ -109,6 +116,10 @@ final class Model {
           check(
               a.image != null && a.image.startsWith("assets/") && a.image.endsWith(".png"),
               "Missing PNG: " + a.id);
+        if (a.connectGroup != null) {
+          check(schemaVersion == 2 && a.tile(), "connectGroup requires a schema 2 tile");
+          id(a.connectGroup);
+        }
         if (a.marker()) check(a.image == null && a.frame == null, "Marker cannot have a sprite");
         if (!a.tile()) check(types.containsKey(a.entityTypeId), "Unknown type: " + a.id);
         if (a.corners != null) {
@@ -124,6 +135,8 @@ final class Model {
           terrain.add(k, a.id);
         }
       }
+      index(neighborTerrains, rule -> rule.id, 256);
+      for (NeighborTerrain rule : neighborTerrains) rule.bind(art, warnings);
       for (Type t : entities) {
         check(t.maxInstances >= 0, "Invalid instance limit");
         index(t.fields, f -> f.id, 64);
@@ -156,6 +169,8 @@ final class Model {
     List<String> tags = new ArrayList<>();
     int[] frame;
     String[] corners;
+    String connectGroup;
+    transient NeighborTerrain neighborTerrain;
     float originX = .5f, originY = 1;
     transient int number;
     transient int[] nativeCorners;

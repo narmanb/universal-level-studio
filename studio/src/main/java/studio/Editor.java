@@ -269,7 +269,28 @@ final class Editor {
     boolean erase = tool == Tool.Erase;
     Asset old = pack.art.get(tiles[pos]);
     tiles[pos] = erase ? null : asset.id;
-    if (!map.autoTile || (erase ? old == null || old.corners == null : !asset.center())) return;
+    if (!map.autoTile) return;
+    if (erase ? old != null && old.corners != null : asset.center()) {
+      stampCorners(x, y, erase, tiles, pos);
+    }
+    if (!pack.neighborTerrains.isEmpty()) {
+      for (int dy = -1; dy <= 1; dy++)
+        for (int dx = -1; dx <= 1; dx++)
+          if (inside(x + dx, y + dy)) refreshNeighborTerrain(x + dx, y + dy, tiles);
+    }
+  }
+
+  private void refreshNeighborTerrain(int x, int y, String[] tiles) {
+    int pos = y * map.width + x;
+    Asset current = pack.art.get(tiles[pos]);
+    if (current == null || current.neighborTerrain == null) return;
+    String variant =
+        current.neighborTerrain.resolve(current, pack.art, tiles, map.width, map.height, x, y);
+    if (variant == null) missingRule = true;
+    else tiles[pos] = variant;
+  }
+
+  private void stampCorners(int x, int y, boolean erase, String[] tiles, int pos) {
     int[] corners = erase ? new int[] {-1, -1, -1, -1} : asset.nativeCorners;
     int direction = 0;
     for (int dy = -1; dy <= 1; dy++)
@@ -318,12 +339,19 @@ final class Editor {
             || n >= seen.length
             || seen[n]
             || Math.abs(i % w - n % w) + Math.abs(i / w - n / w) != 1) continue;
-        if (Objects.equals(original[n], original[pos])) {
+        if (sameFillTerrain(original[n], original[pos])) {
           queue[tail++] = n;
           seen[n] = true;
         }
       }
     }
+  }
+
+  private boolean sameFillTerrain(String first, String second) {
+    if (Objects.equals(first, second)) return true;
+    if (!map.autoTile || first == null || second == null) return false;
+    NeighborTerrain family = pack.art.get(first).neighborTerrain;
+    return family != null && family == pack.art.get(second).neighborTerrain;
   }
 
   static void draw(Tool t, int x, int y, int u, int v, BiConsumer<Integer, Integer> cell) {

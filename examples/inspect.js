@@ -1,6 +1,6 @@
 // Inspect a trusted, extracted Studio export in Node or the companion HTML file.
 function inspectLevel(pack, map) {
-  if (map.schemaVersion !== 1 || pack.schemaVersion !== 1 ||
+  if (map.schemaVersion !== 1 || ![1, 2].includes(pack.schemaVersion) ||
       map.packId !== pack.packId || map.packVersion !== pack.packVersion) {
     throw Error("Map and pack versions do not match");
   }

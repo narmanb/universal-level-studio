@@ -159,7 +159,7 @@ public class RuntimeTest {
     for (String s :
         Arrays.asList("../evil", "/absolute", "C:/file", "a/../b", "./foo", "bad\\evil"))
       assertThrows(IllegalArgumentException.class, () -> Archive.path(s));
-    p.schemaVersion = 2;
+    p.schemaVersion = 3;
     assertThrows(
         IllegalArgumentException.class, () -> lib.new Import(new ByteArrayInputStream(pack(p))));
     p.schemaVersion = 1;

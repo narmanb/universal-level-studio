@@ -1,4 +1,4 @@
-# Studio game pack v1
+# Studio game pack format
 
 A ZIP contains UTF-8 `pack.json` at its root and project-owned PNGs under
 `assets/`. Definitions are inline. There are no external URLs, scripts, or
@@ -126,3 +126,36 @@ these classes through actual ZIPs.
   imports are rejected. A level ZIP may use an installed version only if the
   manifest and referenced art are byte-identical. A colliding map ID creates
   a copy with a new ID, with typed self-links adjusted. No project is uploaded.
+
+## Pack schema 2 and neighbor terrain
+
+Studio 0.2 reads both pack schemas. Use pack schema 2 when adding
+`neighborTerrains` or `connectGroup`. Map and package manifests still use
+schema 1, including when they reference a schema 2 pack.
+
+A tile participates in neighbor autotiling when its asset ID appears in a
+rule's variants table. Other assets can use corner rules or remain manual.
+Do not assign a variant to more than one rule or combine it with corners.
+
+| Rule field | Meaning |
+| --- | --- |
+| `id` | Stable terrain family ID |
+| `match` | `occupied` matches any tile in the current layer, `family` matches the same rule, and `group` matches tiles with the same `connectGroup` |
+| `neighbors` | 4 (default) or 8 |
+| `outsideMatches` | Treat out-of-map cells as matching, default false |
+| `gateDiagonals` | For eight neighbors, count a diagonal only where both bordering sides match, default false |
+| `invert` | Invert the mask after testing connectivity and gating, default false |
+| `variants` | 16 or 256 asset IDs indexed by the resulting mask. A repeated ID reuses a frame. Null leaves the existing tile alone and produces a warning when used |
+
+The mask bits are N, E, S, W (1, 2, 4, 8), then NE, SE, SW, NW
+(16, 32, 64, 128). For group rules, use the same `connectGroup` on all the
+family's assets. Manual tiles may declare a group so connected terrain can
+recognize their edges. A pack can declare up to 256 rules.
+
+Ruin Digger rock uses four neighbors, `match: "occupied"`, `invert: true`,
+and `outsideMatches: true`. Its mask describes exposed sides in the same
+order as the game's atlas. An erase or paint updates the edited cell and
+its adjacent cells in that layer. Other layers and manual tile sprites stay
+as authored. With Auto off, edits use the exact selected tile. With Auto
+on, Fill treats different sprites from the same family as the same terrain.
+Existing maps keep their saved Auto setting when a pack is upgraded.
