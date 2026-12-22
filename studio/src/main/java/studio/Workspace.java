@@ -431,6 +431,14 @@ public final class Workspace extends Controls {
         project.pack.displayName + " · " + ed.map.mapId,
         items,
         i -> {
+          if ((i == 1 || i == 2 || i == 3 || i == 5 || i == 6 || i == 12)
+              && !status.equals("Saved")) {
+            message(
+                status.equals("Saving…")
+                    ? "Wait for the current save to finish."
+                    : "Save failed. Retry Save now or export a backup before leaving.");
+            return;
+          }
           switch (i) {
             case 0:
               save();
@@ -517,8 +525,13 @@ public final class Workspace extends Controls {
                   : Level.blank(project.pack, value(id), value(name), integer(w), integer(h));
           m.mapId = value(id);
           m.name = value(name);
-          project.add(m);
-          open(project, m);
+          m.validate(project.pack, null);
+          check(!Files.exists(project.path(m.mapId)), "Map already exists: " + m.mapId);
+          work(
+              () -> {
+                project.add(m);
+                return () -> open(project, m);
+              });
         });
   }
 
@@ -653,6 +666,11 @@ public final class Workspace extends Controls {
       full = false;
       setFull();
       refresh();
+    } else if ("Save failed".equals(status)) {
+      confirm(
+          "Leave without saving?",
+          "Your last edits could not be written. Cancel to export a backup or retry.",
+          this::finish);
     } else super.onBackPressed();
   }
 }

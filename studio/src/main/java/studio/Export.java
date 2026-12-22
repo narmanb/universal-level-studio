@@ -18,6 +18,7 @@ final class Export {
     Scene scene = new Scene(project);
     level.validate(pack, project.ids());
     Library.Manifest manifest = new Library.Manifest();
+    manifest.schemaVersion = 1;
     manifest.packId = pack.packId;
     manifest.packVersion = pack.packVersion;
     manifest.mapId = level.mapId;

@@ -1,3 +1,54 @@
+# Universal Level Studio
+
+An offline Android level editor for game-specific ZIP packs, built in this
+NotTiled fork. The Studio target shares NotTiled's terrain corner propagation
+and variant lookup with the original editor. It has its own Android canvas,
+touch controls and project storage. The full classic editor is available
+through an optional integrated build.
+
+[Build and phone checklist](docs/STUDIO_TESTING.md) ·
+[Game pack v1](docs/GAME_PACK_SPEC.md) ·
+[Map format](docs/MAP_FORMAT.md) ·
+[AI game integration](docs/AI_GAME_INTEGRATION.md) ·
+[Baseline and license notes](docs/STUDIO_PLAN.md)
+
+![Studio with both panels in landscape](docs/screens/both.png)
+
+## First room
+
+1. Launch the app to open [Reedbank](studio/src/main/assets/Reedbank.zip).
+   Tap the level name at the top for File, Projects, ZIP import, new levels,
+   notes and exports. The sample is already installed.
+2. Open ☰, search for Water and drag on the map. Toggle Auto to paint raw
+   tiles. Pinch with two fingers to zoom and pan. Hand pans with one finger.
+   Switch Direct to Classic to pan quickly or hold before painting.
+3. Tap the active tool for shapes and selection. Swipe the bottom strip for
+   more tools and recent sprites. Hold an asset to favorite it. Use the gear
+   for grid, snap, markers and brush size. Tap minus to minimize the strip.
+4. Choose Slime and tap to place it. Open ▤ to edit the selection, layer
+   order or visibility. Select drags a sprite or moves a single raw tile
+   into an empty cell. The layer inspector can duplicate or delete it.
+5. Wait for Saved. Export a level and AI handoff with the Android document
+   picker. Check [the example ZIP](examples/landing.level.zip) with the
+   included readers. Each export backs up one map plus the pack snapshot.
+
+Studio v1 supports orthogonal maps and static sprite frames. Panels switch
+sides on narrow phones and coexist on wider screens. It does not execute
+game logic, import arbitrary TMX into the pack workspace, generate missing
+art or implement multi-tile clipboard stamps, animated previews, scatter,
+custom panel resizing, isometric or 3D editing. Existing NotTiled projects
+stay in the classic workflow. Updates preserve the older project and
+reject incompatible migrations.
+
+Studio modifications and the original Reedbank demonstration are provided
+under GPL-3.0-or-later. See [the notices](studio/src/main/assets/NOTICE.txt)
+and [the GPL](LICENSE.md). Game owners retain their own map and asset rights.
+Review third-party art terms before sharing an export.
+
+---
+
+## Upstream NotTiled README
+
 # NotTiled
 
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0.html)

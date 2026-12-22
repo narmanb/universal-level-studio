@@ -56,7 +56,10 @@ final class Library {
   List<Pack> projects() throws IOException {
     List<Pack> list = new ArrayList<>();
     try (DirectoryStream<Path> dirs = Files.newDirectoryStream(root, "*@*")) {
-      for (Path dir : dirs) list.add(parse(dir.resolve("pack.json"), Pack.class));
+      for (Path dir : dirs) {
+        Path summary = dir.resolve("project.json");
+        list.add(parse(Files.exists(summary) ? summary : dir.resolve("pack.json"), Pack.class));
+      }
     }
     list.sort(Comparator.comparing((Pack p) -> p.packId).thenComparing((a, b) -> b.compare(a)));
     return list;
@@ -136,7 +139,7 @@ final class Library {
   }
 
   static final class Manifest {
-    int schemaVersion = 1;
+    int schemaVersion;
     String packId, packVersion, mapId;
   }
 
@@ -180,13 +183,13 @@ final class Library {
           }
         if (Files.exists(root.resolve(p.key()))) {
           check(incoming != null, "This version is installed. Open it in Projects.");
-          Project current = open(p);
-          check(equal(current.dir, ready, "pack.json"), "Same version has different definitions");
+          Path installed = root.resolve(p.key());
+          check(equal(installed, ready, "pack.json"), "Same version has different definitions");
           for (String image : project.images.keySet())
-            check(equal(current.dir, ready, image), "Changed " + image);
-          project = current;
+            check(equal(installed, ready, image), "Changed " + image);
+          project.dir = installed;
           existing = true;
-          if (Files.exists(current.path(preferred))) {
+          if (Files.exists(project.path(preferred))) {
             String old = preferred;
             preferred = incoming.mapId = uid();
             for (Layer l : incoming.layers)
@@ -198,6 +201,13 @@ final class Library {
           }
           return;
         }
+        // Listing projects must not keep every game's assets and starter grids in memory.
+        Pack summary = new Pack();
+        summary.schemaVersion = 1;
+        summary.packId = p.packId;
+        summary.packVersion = p.packVersion;
+        summary.displayName = p.displayName;
+        atomic(ready.resolve("project.json"), JSON.toJson(summary));
         if (incoming != null) project.add(incoming);
         if (prior != null) {
           check(p.compare(prior) > 0, "Older pack version. Existing project unchanged.");
